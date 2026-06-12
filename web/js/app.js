@@ -39,7 +39,7 @@ function selectSet(id) {
   $('set-name').textContent = set.name;
   $('themes').value = set.themes;
   $('misc').checked = !!set.includeMisc;
-  $('results').innerHTML = '';
+  renderResults();
   renderAnswers();
   renderSetList();
 }
@@ -197,47 +197,162 @@ function themeTitle(theme) {
   return theme.length > 90 ? `${theme.slice(0, 90)}…` : theme;
 }
 
-function buildResultCards(themes, includeMisc) {
-  const results = $('results');
-  results.innerHTML = '';
-  const cards = themes.map((theme, i) => makeCard(`Theme ${i + 1} — ${themeTitle(theme)}`, false));
-  let miscCard = null;
-  if (includeMisc) miscCard = makeCard('Misc — fits no theme', true);
-  return { cards, miscCard };
+// The clustering result lives in currentSet.result and is saved with the set:
+//   { themes: [string], includeMisc, clusteredAt,
+//     clusters: [[{text, via}, ...] per theme], misc: [{text, via}, ...] }
+// Manual drag corrections mutate it, so exports and the presentation window
+// always reflect what is on screen.
 
-  function makeCard(title, isMisc) {
-    const card = document.createElement('div');
-    card.className = isMisc ? 'theme-card misc' : 'theme-card';
-    const h3 = document.createElement('h3');
-    const titleSpan = document.createElement('span');
-    titleSpan.textContent = title;
-    const count = document.createElement('span');
-    count.className = 'count';
-    count.textContent = ' (0)';
-    h3.append(titleSpan, count);
-    card.appendChild(h3);
-    const empty = document.createElement('div');
+let resultCards = null; // { clusters: [holder...], misc: holder|null } for streaming appends
+let dragSrc = null; // { cluster: number|'misc', index: number }
+
+function bucketOf(result, key) {
+  return key === 'misc' ? result.misc : result.clusters[key];
+}
+
+function moveResultItem(src, dstCluster, dstIndex) {
+  const r = currentSet.result;
+  const srcArr = bucketOf(r, src.cluster);
+  const dstArr = bucketOf(r, dstCluster);
+  const [item] = srcArr.splice(src.index, 1);
+  if (srcArr === dstArr && dstIndex > src.index) dstIndex -= 1;
+  dstArr.splice(dstIndex, 0, item);
+  scheduleSave();
+  renderResults();
+}
+
+function clearDropMarkers() {
+  document.querySelectorAll('.drop-before, .drop-after, .drop-into').forEach((el) => {
+    el.classList.remove('drop-before', 'drop-after', 'drop-into');
+  });
+}
+
+function renderResultItem(item, clusterKey, index) {
+  const div = document.createElement('div');
+  div.className = 'clustered-answer';
+  div.draggable = true;
+  const handle = document.createElement('span');
+  handle.className = 'drag-handle';
+  handle.textContent = '⠿';
+  handle.title = 'Drag to reorder or move to another theme';
+  const text = document.createElement('span');
+  text.className = 'answer-text';
+  text.textContent = item.text;
+  const badge = document.createElement('span');
+  badge.className = 'via';
+  badge.textContent = item.via;
+  badge.title = item.via === 'embedding' ? 'assigned by embedding similarity' : 'assigned by the LLM';
+  div.append(handle, text, badge);
+
+  div.addEventListener('dragstart', (e) => {
+    dragSrc = { cluster: clusterKey, index };
+    e.dataTransfer.effectAllowed = 'move';
+    div.classList.add('dragging');
+  });
+  div.addEventListener('dragend', () => {
+    dragSrc = null;
+    div.classList.remove('dragging');
+    clearDropMarkers();
+  });
+  div.addEventListener('dragover', (e) => {
+    if (!dragSrc) return;
+    e.preventDefault();
+    e.stopPropagation();
+    clearDropMarkers();
+    const before = e.offsetY < div.offsetHeight / 2;
+    div.classList.add(before ? 'drop-before' : 'drop-after');
+  });
+  div.addEventListener('drop', (e) => {
+    if (!dragSrc) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const before = e.offsetY < div.offsetHeight / 2;
+    moveResultItem(dragSrc, clusterKey, index + (before ? 0 : 1));
+  });
+  return div;
+}
+
+function makeResultCard(title, isMisc, clusterKey) {
+  const card = document.createElement('div');
+  card.className = isMisc ? 'theme-card misc' : 'theme-card';
+  const h3 = document.createElement('h3');
+  const titleSpan = document.createElement('span');
+  titleSpan.textContent = title;
+  const count = document.createElement('span');
+  count.className = 'count';
+  h3.append(titleSpan, count);
+  const items = document.createElement('div');
+  items.className = 'card-items';
+  card.append(h3, items);
+
+  // Dropping on the card (not on a specific answer) appends to its end.
+  items.addEventListener('dragover', (e) => {
+    if (!dragSrc) return;
+    e.preventDefault();
+    clearDropMarkers();
+    items.classList.add('drop-into');
+  });
+  items.addEventListener('drop', (e) => {
+    if (!dragSrc) return;
+    e.preventDefault();
+    moveResultItem(dragSrc, clusterKey, bucketOf(currentSet.result, clusterKey).length);
+  });
+  return { card, items, count, n: 0 };
+}
+
+function setCardCount(holder, n) {
+  holder.n = n;
+  holder.count.textContent = ` (${n})`;
+  let empty = holder.items.querySelector('.empty');
+  if (n === 0 && !empty) {
+    empty = document.createElement('div');
     empty.className = 'empty';
-    empty.textContent = 'no answers yet';
-    card.appendChild(empty);
-    results.appendChild(card);
-    return { card, count, n: 0 };
+    empty.textContent = 'no answers';
+    holder.items.appendChild(empty);
+  } else if (n > 0 && empty) {
+    empty.remove();
   }
 }
 
-function appendToCard(holder, answer, via) {
-  holder.card.querySelector('.empty')?.remove();
-  const div = document.createElement('div');
-  div.className = 'clustered-answer';
-  div.textContent = answer;
-  const badge = document.createElement('span');
-  badge.className = 'via';
-  badge.textContent = via;
-  badge.title = via === 'embedding' ? 'assigned by embedding similarity' : 'assigned by the LLM';
-  div.appendChild(badge);
-  holder.card.appendChild(div);
-  holder.n += 1;
-  holder.count.textContent = ` (${holder.n})`;
+function renderResults() {
+  const r = currentSet.result;
+  const section = $('results-section');
+  const results = $('results');
+  results.innerHTML = '';
+  resultCards = null;
+  if (!r) {
+    section.hidden = true;
+    return;
+  }
+  section.hidden = false;
+  $('result-meta').textContent = r.clusteredAt
+    ? `clustered ${new Date(r.clusteredAt).toLocaleString()}`
+    : '';
+  const cards = r.themes.map((theme, i) => {
+    const holder = makeResultCard(`Theme ${i + 1} — ${themeTitle(theme)}`, false, i);
+    r.clusters[i].forEach((item, j) => holder.items.appendChild(renderResultItem(item, i, j)));
+    setCardCount(holder, r.clusters[i].length);
+    results.appendChild(holder.card);
+    return holder;
+  });
+  let miscCard = null;
+  if (r.includeMisc || r.misc.length > 0) {
+    miscCard = makeResultCard('Misc — fits no theme', true, 'misc');
+    r.misc.forEach((item, j) => miscCard.items.appendChild(renderResultItem(item, 'misc', j)));
+    setCardCount(miscCard, r.misc.length);
+    results.appendChild(miscCard.card);
+  }
+  resultCards = { clusters: cards, misc: miscCard };
+}
+
+// Streaming path: append one freshly classified answer without re-rendering
+// (a full re-render would replay the appear animation on every card).
+function appendStreamedItem(clusterKey, item) {
+  const holder = clusterKey === 'misc' ? resultCards?.misc : resultCards?.clusters[clusterKey];
+  if (!holder) return;
+  const index = bucketOf(currentSet.result, clusterKey).length - 1;
+  setCardCount(holder, index + 1);
+  holder.items.appendChild(renderResultItem(item, clusterKey, index));
 }
 
 async function runClustering() {
@@ -257,7 +372,17 @@ async function runClustering() {
 
   const includeMisc = $('misc').checked;
   const architecture = $('architecture').value;
-  const { cards, miscCard } = buildResultCards(themes, includeMisc || architecture !== 'embedding');
+  // LLM-backed architectures may return Misc even when the checkbox is off
+  // (e.g. an unparseable answer), so always keep the bucket available.
+  currentSet.result = {
+    themes,
+    includeMisc: includeMisc || architecture !== 'embedding',
+    clusteredAt: Date.now(),
+    clusters: themes.map(() => []),
+    misc: [],
+  };
+  renderResults();
+  scheduleSave();
 
   abortController = new AbortController();
   $('cluster').disabled = true;
@@ -278,11 +403,14 @@ async function runClustering() {
         includeMisc,
       },
       onResult: (i, { themeIndex, via }) => {
-        const holder = themeIndex === MISC_INDEX ? miscCard : cards[themeIndex];
-        if (holder) appendToCard(holder, answers[i], via);
+        const clusterKey = themeIndex === MISC_INDEX ? 'misc' : themeIndex;
+        const item = { text: answers[i], via };
+        bucketOf(currentSet.result, clusterKey).push(item);
+        appendStreamedItem(clusterKey, item);
         done += 1;
         progress.textContent =
           `${done}/${answers.length} classified · ${((Date.now() - started) / 1000).toFixed(0)}s`;
+        scheduleSave(); // streams live updates to presentation windows
       },
     });
     progress.textContent = `Done: ${answers.length} answers in ${(durationMs / 1000).toFixed(1)}s`;
@@ -303,13 +431,57 @@ async function runClustering() {
 
 // ---------- import / export ----------
 
-function exportSetJson() {
-  const blob = new Blob([JSON.stringify(currentSet, null, 2)], { type: 'application/json' });
+function downloadFile(content, filename, type) {
+  const blob = new Blob([content], { type });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `${currentSet.name.replace(/[^\w-]+/g, '_')}.json`;
+  a.download = filename;
   a.click();
   URL.revokeObjectURL(a.href);
+}
+
+function safeFilename() {
+  return currentSet.name.replace(/[^\w-]+/g, '_');
+}
+
+function exportSetJson() {
+  flushSave();
+  downloadFile(JSON.stringify(currentSet, null, 2), `${safeFilename()}.json`, 'application/json');
+}
+
+function exportMarkdown() {
+  const r = currentSet.result;
+  if (!r) return;
+  const lines = [`# ${currentSet.name}`, new Date().toISOString().slice(0, 10), ''];
+  r.themes.forEach((theme, i) => {
+    lines.push(`## ${theme}`, '');
+    for (const item of r.clusters[i]) lines.push(item.text, '');
+  });
+  if (r.misc.length > 0) {
+    lines.push('## Misc', '');
+    for (const item of r.misc) lines.push(item.text, '');
+  }
+  downloadFile(lines.join('\n'), `${safeFilename()}.md`, 'text/markdown');
+}
+
+// ---------- presentation window ----------
+
+function openPresentation() {
+  flushSave(); // the presentation window reads the set from localStorage
+  window.open(
+    `present.html?set=${encodeURIComponent(currentSet.id)}`,
+    `tcm-present-${currentSet.id}`,
+    'popup=yes,width=1280,height=800',
+  );
+}
+
+// ---------- settings ----------
+
+const HIDE_VIA_KEY = 'tcm.hideVia';
+
+function applyHideVia(hide) {
+  $('results').classList.toggle('hide-via', hide);
+  $('hide-via').checked = hide;
 }
 
 async function importSetJson(file) {
@@ -370,6 +542,13 @@ function init() {
   });
   $('cluster').addEventListener('click', runClustering);
   $('cancel').addEventListener('click', () => abortController?.abort());
+  $('present').addEventListener('click', openPresentation);
+  $('export-md').addEventListener('click', exportMarkdown);
+  $('hide-via').addEventListener('change', () => {
+    localStorage.setItem(HIDE_VIA_KEY, $('hide-via').checked ? '1' : '');
+    applyHideVia($('hide-via').checked);
+  });
+  applyHideVia(localStorage.getItem(HIDE_VIA_KEY) === '1');
   setupPasteTarget();
 
   store.onExternalChange(() => renderSetList());

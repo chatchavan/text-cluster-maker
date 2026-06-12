@@ -1,0 +1,13 @@
+# Case 1 — Q: "In your own words, what is an affordance? Give an example." 
+Themes: 
+correct — relationship between object properties and what actions a user perceives as possible
+misconception — affordance = visual attractiveness/aesthetics
+misconception — confuses affordance with signifier (labels/arrows that tell you what to do)
+partial — only lists examples (handles, buttons) with no concept.
+
+# Case 2 — Q: "What is feedback in design, and why does it matter? Give an example." 
+Themes: 
+correct — system communicates the result/status of a user's action immediately
+misconception — feedback = user reviews/surveys collected after use
+misconception — feedback = system speed/performance
+partial — example only, no explanation.

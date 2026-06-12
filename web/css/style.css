@@ -153,7 +153,23 @@ tfoot td { background: #fbfcfd; }
   white-space: pre-wrap;
   position: relative;
   animation: appear 0.35s ease-out;
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
 }
+.clustered-answer .answer-text { flex: 1; }
+.drag-handle {
+  cursor: grab;
+  color: var(--muted);
+  user-select: none;
+  flex-shrink: 0;
+}
+.clustered-answer.dragging { opacity: 0.4; }
+.clustered-answer.drop-before { box-shadow: 0 -2px 0 0 var(--accent); }
+.clustered-answer.drop-after { box-shadow: 0 2px 0 0 var(--accent); }
+.card-items { min-height: 26px; }
+.card-items.drop-into { outline: 2px dashed var(--accent); outline-offset: 2px; border-radius: 6px; }
+.hide-via .via { display: none; }
 .clustered-answer .via {
   font-size: 10px;
   text-transform: uppercase;
@@ -161,8 +177,8 @@ tfoot td { background: #fbfcfd; }
   border: 1px solid var(--border);
   border-radius: 4px;
   padding: 0 4px;
-  margin-left: 6px;
   vertical-align: middle;
+  flex-shrink: 0;
 }
 @keyframes appear {
   from { opacity: 0; transform: translateY(-4px); }

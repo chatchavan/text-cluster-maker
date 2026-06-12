@@ -70,7 +70,18 @@
         </div>
       </section>
 
-      <section id="results"></section>
+      <section id="results-section" class="panel" hidden>
+        <h2>Results <small id="result-meta"></small></h2>
+        <div class="toolbar">
+          <button id="present" title="Open the results in a separate window for the projector">Present in new window</button>
+          <button id="export-md" title="Download the results as a Markdown file">Export Markdown</button>
+          <label class="check" style="margin-top: 0">
+            <input type="checkbox" id="hide-via"> Hide assignment labels (LLM/embedding)
+          </label>
+          <span class="hint">Drag ⠿ to reorder an answer or move it to another theme.</span>
+        </div>
+        <div id="results"></div>
+      </section>
     </main>
   </div>
   <script type="module" src="js/app.js"></script>
