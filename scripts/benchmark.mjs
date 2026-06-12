@@ -65,17 +65,31 @@ for (const testCase of CASES) {
     say(`| embedding | misc-threshold ${threshold} | ${(r.accuracy * 100).toFixed(0)}% | ${r.seconds.toFixed(1)} | 0 |`);
   }
 
-  // Hybrid with each chat model.
+  const tryRun = async (label, options) => {
+    try {
+      const r = await run(testCase, data, options);
+      say(`| ${options.architecture} | ${label} | ${(r.accuracy * 100).toFixed(0)}% | ${r.seconds.toFixed(1)} | ${r.llmCalls} |`);
+    } catch (err) {
+      say(`| ${options.architecture} | ${label} | ERROR | — | ${err.message.slice(0, 80)} |`);
+    }
+  };
+
+  // Hybrid with each chat model, plus a stricter-confidence variant that
+  // escalates fewer answers to the LLM.
   for (const model of QUICK ? CHAT_MODELS.slice(0, 1) : CHAT_MODELS) {
-    const r = await run(testCase, data, { architecture: 'hybrid', model });
-    say(`| hybrid | ${model} | ${(r.accuracy * 100).toFixed(0)}% | ${r.seconds.toFixed(1)} | ${r.llmCalls} |`);
+    await tryRun(model, { architecture: 'hybrid', model });
   }
+  await tryRun(`${CHAT_MODELS[0]} margin .02 minSim .5`, {
+    architecture: 'hybrid',
+    model: CHAT_MODELS[0],
+    hybridMargin: 0.02,
+    hybridMinSimilarity: 0.5,
+  });
 
   // LLM per answer (slow).
   if (!QUICK) {
     for (const model of CHAT_MODELS) {
-      const r = await run(testCase, data, { architecture: 'llm', model });
-      say(`| llm | ${model} | ${(r.accuracy * 100).toFixed(0)}% | ${r.seconds.toFixed(1)} | ${r.llmCalls} |`);
+      await tryRun(model, { architecture: 'llm', model });
     }
   }
   say('');

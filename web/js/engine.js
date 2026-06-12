@@ -50,9 +50,22 @@ function buildThemePrompt(themes, includeMisc) {
 // NOTE: deliberately no response_format/json_schema — constrained generation
 // stalls reasoning models (gemma) in LM Studio. The model answers in plain
 // text and we extract the theme id.
+// Transient 500s happen while LM Studio JIT-loads a model under concurrent
+// requests; retry with backoff instead of failing the whole run.
+async function withRetry(fn, attempts = 3) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await fn();
+    } catch (err) {
+      if (err.name === 'AbortError' || attempt >= attempts) throw err;
+      await new Promise((r) => setTimeout(r, 2000 * attempt));
+    }
+  }
+}
+
 async function classifyWithLLM(answer, themes, opts, signal) {
   const { ids, text } = buildThemePrompt(themes, opts.includeMisc);
-  const content = await chatCompletion({
+  const content = await withRetry(() => chatCompletion({
     baseUrl: opts.baseUrl,
     model: opts.model,
     temperature: 0,
@@ -71,7 +84,7 @@ async function classifyWithLLM(answer, themes, opts, signal) {
         content: `Themes:\n${text}\n\nStudent answer:\n"""\n${answer}\n"""\n\nWhich single theme matches best? Reply with the id only.`,
       },
     ],
-  });
+  }));
   // Take the LAST id mentioned: if the model ignores instructions and explains
   // itself, its conclusion comes last.
   const mentions = content.match(/\b(T\d+|MISC)\b/g) ?? [];
