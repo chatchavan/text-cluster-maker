@@ -1,38 +1,28 @@
 // Cluster-set persistence in localStorage.
-// Each set lives under its own key so multiple windows can edit different
-// sets without clobbering each other; an index key lists the ids.
+// Each set lives under its own key; the list is derived by scanning keys.
+// No shared index key on purpose: read-modify-write of an index races when
+// several windows save sets at the same time and silently loses sets.
 
-const INDEX_KEY = 'tcm.setIds';
 const SET_PREFIX = 'tcm.set.';
 const SELECTED_KEY = 'tcm.selectedSet'; // sessionStorage: per-window selection
-
-function readIndex() {
-  try {
-    return JSON.parse(localStorage.getItem(INDEX_KEY)) ?? [];
-  } catch {
-    return [];
-  }
-}
-
-function writeIndex(ids) {
-  localStorage.setItem(INDEX_KEY, JSON.stringify(ids));
-}
 
 export function newSetId() {
   return `set-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
 export function emptySet(name = 'Untitled set') {
-  return { id: newSetId(), name, themes: '', answers: [], includeMisc: false };
+  return { id: newSetId(), name, themes: '', answers: [], includeMisc: false, createdAt: Date.now() };
 }
 
 export function listSets() {
-  return readIndex()
-    .map((id) => {
-      const set = loadSet(id);
-      return set ? { id, name: set.name } : null;
-    })
-    .filter(Boolean);
+  const sets = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (!key?.startsWith(SET_PREFIX)) continue;
+    const set = loadSet(key.slice(SET_PREFIX.length));
+    if (set) sets.push({ id: set.id, name: set.name, createdAt: set.createdAt ?? 0 });
+  }
+  return sets.sort((a, b) => a.createdAt - b.createdAt);
 }
 
 export function loadSet(id) {
@@ -44,17 +34,12 @@ export function loadSet(id) {
 }
 
 export function saveSet(set) {
+  if (!set.createdAt) set.createdAt = Date.now();
   localStorage.setItem(SET_PREFIX + set.id, JSON.stringify(set));
-  const ids = readIndex();
-  if (!ids.includes(set.id)) {
-    ids.push(set.id);
-    writeIndex(ids);
-  }
 }
 
 export function deleteSet(id) {
   localStorage.removeItem(SET_PREFIX + id);
-  writeIndex(readIndex().filter((x) => x !== id));
 }
 
 export function getSelectedSetId() {
@@ -68,6 +53,6 @@ export function setSelectedSetId(id) {
 // Fires callback when another window changes any set data.
 export function onExternalChange(callback) {
   window.addEventListener('storage', (e) => {
-    if (e.key === INDEX_KEY || e.key?.startsWith(SET_PREFIX)) callback(e);
+    if (e.key?.startsWith(SET_PREFIX)) callback(e);
   });
 }

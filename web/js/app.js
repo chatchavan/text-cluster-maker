@@ -13,13 +13,25 @@ let saveTimer = null;
 
 function scheduleSave() {
   clearTimeout(saveTimer);
+  const set = currentSet;
   saveTimer = setTimeout(() => {
-    store.saveSet(currentSet);
+    saveTimer = null;
+    store.saveSet(set);
     renderSetList();
   }, 300);
 }
 
+// A pending debounced save must land before currentSet switches away.
+function flushSave() {
+  if (saveTimer) {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    store.saveSet(currentSet);
+  }
+}
+
 function selectSet(id) {
+  flushSave();
   const set = store.loadSet(id);
   if (!set) return;
   currentSet = set;
@@ -361,6 +373,7 @@ function init() {
   setupPasteTarget();
 
   store.onExternalChange(() => renderSetList());
+  window.addEventListener('beforeunload', flushSave);
 
   const sets = store.listSets();
   const remembered = store.getSelectedSetId();

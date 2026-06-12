@@ -1,0 +1,59 @@
+// Shared test-case definitions: used by the generator and the benchmark.
+
+export const CASES = [
+  {
+    file: 'testdata/case1-affordance.csv',
+    question: 'In your own words, what is an affordance? Give an example.',
+    themes: [
+      {
+        label: 'correct',
+        description:
+          'Correct understanding: an affordance is the relationship between the properties of an object and the capabilities of a user that determines what actions the user perceives as possible (e.g. a chair affords sitting, a handle affords pulling).',
+      },
+      {
+        label: 'misconception-aesthetics',
+        description:
+          'Misconception: the student thinks an affordance is about visual attractiveness, beauty, styling or aesthetic appeal of a design.',
+      },
+      {
+        label: 'misconception-signifier',
+        description:
+          'Misconception: the student confuses affordance with signifier — they describe labels, arrows, signs, icons or instructions that TELL the user what to do, rather than action possibilities themselves.',
+      },
+      {
+        label: 'partial-examples-only',
+        description:
+          'Partial understanding: the student only lists examples (door handles, buttons, knobs) without explaining the underlying concept of action possibilities at all.',
+      },
+    ],
+  },
+  {
+    file: 'testdata/case2-feedback.csv',
+    question: 'What is feedback in design, and why does it matter? Give an example.',
+    themes: [
+      {
+        label: 'correct',
+        description:
+          'Correct understanding: feedback is the system immediately communicating the result or status of a user’s action (e.g. a button click sound, a progress bar, an elevator light), so the user knows the action was registered.',
+      },
+      {
+        label: 'misconception-user-reviews',
+        description:
+          'Misconception: the student thinks feedback means collecting user opinions, reviews, surveys or comments about a product after using it.',
+      },
+      {
+        label: 'misconception-speed',
+        description:
+          'Misconception: the student thinks feedback just means how fast or responsive or performant a system is, conflating it with system speed.',
+      },
+      {
+        label: 'partial-example-only',
+        description:
+          'Partial understanding: the student only gives an example of feedback (e.g. "like when a button lights up") with no explanation of what feedback is or why it matters.',
+      },
+    ],
+  },
+];
+
+export const NONE_DESCRIPTION =
+  'Answers that fit none of the themes: off-topic, "I don’t know", jokes, complaints about the course, or answers about an unrelated topic entirely.';
