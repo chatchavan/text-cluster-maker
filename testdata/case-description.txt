@@ -11,3 +11,9 @@ correct — system communicates the result/status of a user's action immediately
 misconception — feedback = user reviews/surveys collected after use
 misconception — feedback = system speed/performance
 partial — example only, no explanation.
+
+# Case 3 — Q: "After a 12-hour long-haul flight, a 45-year-old passenger suddenly develops shortness of breath and a sharp chest pain that worsens when breathing in. What is the most likely diagnosis? Explain your reasoning."
+Themes:
+correct — pulmonary embolism: flight immobility causes a deep-vein clot (DVT) that travels to the lungs
+misconception — heart problem (heart attack, angina, stress straining the heart)
+misconception — respiratory infection caught on the plane (pneumonia/bronchitis from recycled cabin air)
