@@ -8,15 +8,18 @@ import { chatCompletion, embed, cosineSimilarity, DEFAULT_BASE_URL } from './lms
 
 export const MISC_INDEX = -1;
 
+// Defaults follow the 2026-06-12 benchmark (CLAUDE.local.workspace/benchmark-results.md):
+// llm + gpt-oss-20b scored 94%/98% on the two test cases in ~100 s for 50 answers;
+// hybrid + gpt-oss is the fast option (86-90% in ~1 min); misc threshold 0.6 won the sweep.
 export const DEFAULT_OPTIONS = {
-  architecture: 'hybrid',
-  model: 'google/gemma-4-26b-a4b-qat',
+  architecture: 'llm',
+  model: 'openai/gpt-oss-20b',
   embeddingModel: 'text-embedding-nomic-embed-text-v1.5',
   baseUrl: DEFAULT_BASE_URL,
   includeMisc: false,
   concurrency: 4,
   // Embedding answers whose best similarity falls below this go to Misc (when enabled).
-  miscSimilarityThreshold: 0.5,
+  miscSimilarityThreshold: 0.6,
   // Hybrid: send to LLM when top-2 similarity margin or absolute top similarity is low.
   hybridMargin: 0.04,
   hybridMinSimilarity: 0.55,
