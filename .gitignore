@@ -5,3 +5,6 @@
 CLAUDE.local.md
 CLAUDE.local.workspace/*
 
+
+# Node
+node_modules/

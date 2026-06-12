@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Text Cluster Maker</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="layout">
+    <aside id="sidebar">
+      <h2>Cluster sets</h2>
+      <ul id="set-list"></ul>
+      <div class="sidebar-actions">
+        <button id="new-set">＋ New set</button>
+        <button id="export-set" title="Download the current set as JSON">Export JSON</button>
+        <label class="btn" title="Import a set from JSON">Import JSON
+          <input type="file" id="import-set" accept=".json" hidden>
+        </label>
+      </div>
+    </aside>
+
+    <main>
+      <header>
+        <h1 id="set-name" contenteditable="true" spellcheck="false" title="Click to rename this set">Untitled set</h1>
+        <span id="lm-status" class="status">checking LM Studio…</span>
+      </header>
+
+      <section class="panel">
+        <h2>Themes <small>one per line — describe each cluster</small></h2>
+        <textarea id="themes" rows="6"
+          placeholder="e.g. Correct: an affordance is the relationship between object properties and the actions a user perceives as possible"></textarea>
+        <label class="check"><input type="checkbox" id="misc">
+          Include a “Misc” theme for answers that fit nowhere</label>
+      </section>
+
+      <section class="panel">
+        <h2>Students’ answers <small id="answer-count">0 answers</small></h2>
+        <div class="toolbar">
+          <label class="btn">Import CSV<input type="file" id="csv-file" accept=".csv,.txt" hidden></label>
+          <button id="clear-answers">Clear all</button>
+          <span class="hint">Paste from Excel/Sheets into the box below — one answer per row, multi-line cells OK.</span>
+        </div>
+        <table id="answers-table">
+          <tbody id="answers-body"></tbody>
+          <tfoot>
+            <tr><td>
+              <div id="paste-target" contenteditable="true" spellcheck="false"
+                   data-placeholder="Type an answer and press Enter, or paste many rows here…"></div>
+            </td><td></td></tr>
+          </tfoot>
+        </table>
+      </section>
+
+      <section class="panel">
+        <h2>Clustering</h2>
+        <div class="toolbar">
+          <label>Architecture
+            <select id="architecture">
+              <option value="hybrid">Hybrid — embeddings + LLM check (recommended)</option>
+              <option value="embedding">Embeddings only — fastest</option>
+              <option value="llm">LLM per answer — slowest, most thorough</option>
+            </select>
+          </label>
+          <label>Model <select id="model"></select></label>
+          <label>Embedding model <select id="embedding-model"></select></label>
+          <button id="cluster" class="primary">Cluster</button>
+          <button id="cancel" hidden>Cancel</button>
+          <span id="progress" class="status"></span>
+        </div>
+      </section>
+
+      <section id="results"></section>
+    </main>
+  </div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
