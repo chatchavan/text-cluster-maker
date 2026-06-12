@@ -108,6 +108,10 @@ async function runPool(tasks, concurrency) {
 mkdirSync('testdata', { recursive: true });
 
 for (const testCase of CASES) {
+  if (testCase.handwritten) {
+    console.log(`\n=== ${testCase.file} === handwritten, skipping`);
+    continue;
+  }
   console.log(`\n=== ${testCase.file} ===`);
   console.log(`Q: ${testCase.question}`);
   const rows = [];

@@ -55,6 +55,30 @@ export const CASES = [
       },
     ],
   },
+  {
+    file: 'testdata/case3-respiratory.csv',
+    topic: 'respiratory diagnosis',
+    handwritten: true, // authored by hand — the generator must not overwrite it
+    question:
+      'After a 12-hour long-haul flight, a 45-year-old passenger suddenly develops shortness of breath and a sharp chest pain that worsens when breathing in. What is the most likely diagnosis? Explain your reasoning.',
+    themes: [
+      {
+        label: 'correct',
+        description:
+          'Correct diagnosis: pulmonary embolism — prolonged immobility during the flight causes a deep-vein thrombosis in the legs; the clot embolizes to the lungs, producing sudden shortness of breath and pleuritic chest pain (worse on inspiration).',
+      },
+      {
+        label: 'misconception-cardiac',
+        description:
+          'Misconception: the student attributes the symptoms to a primary heart problem (heart attack / myocardial infarction, angina, stress straining the heart), missing the immobility-and-clot mechanism.',
+      },
+      {
+        label: 'misconception-infection',
+        description:
+          'Misconception: the student attributes the symptoms to a respiratory infection caught on the plane (pneumonia, bronchitis, germy recycled cabin air), even though infections do not appear suddenly within hours.',
+      },
+    ],
+  },
 ];
 
 export const NONE_DESCRIPTION =
