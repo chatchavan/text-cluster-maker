@@ -11,7 +11,7 @@ export function newSetId() {
 }
 
 export function emptySet(name = 'Untitled set') {
-  return { id: newSetId(), name, themes: '', answers: [], includeMisc: false, createdAt: Date.now() };
+  return { id: newSetId(), name, question: '', themes: '', answers: [], includeMisc: false, createdAt: Date.now() };
 }
 
 export function listSets() {

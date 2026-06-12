@@ -11,6 +11,9 @@ function render() {
   const result = set?.result;
   document.getElementById('title').textContent = set?.name ?? 'Unknown set';
   document.title = `${set?.name ?? 'Presentation'} — Text Cluster Maker`;
+  const questionEl = document.getElementById('question');
+  questionEl.textContent = set?.question ?? '';
+  questionEl.hidden = !set?.question;
   const grid = document.getElementById('grid');
   grid.innerHTML = '';
   document.getElementById('empty-note').hidden = !!result;

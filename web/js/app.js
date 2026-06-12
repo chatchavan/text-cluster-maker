@@ -37,6 +37,7 @@ function selectSet(id) {
   currentSet = set;
   store.setSelectedSetId(id);
   $('set-name').textContent = set.name;
+  $('question').value = set.question ?? '';
   $('themes').value = set.themes;
   $('misc').checked = !!set.includeMisc;
   renderResults();
@@ -502,6 +503,10 @@ async function importSetJson(file) {
 // ---------- wiring ----------
 
 function init() {
+  $('question').addEventListener('input', () => {
+    currentSet.question = $('question').value;
+    scheduleSave();
+  });
   $('themes').addEventListener('input', () => {
     currentSet.themes = $('themes').value;
     scheduleSave();
