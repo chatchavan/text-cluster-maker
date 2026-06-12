@@ -1,0 +1,51 @@
+answer,expected_theme
+I think its like when a text box turns red if you miss a field,partial-example-only
+did u see the game last night? crazy,none
+I think feedback is the speed at which the UI reacts to user input. It's important so the user knows it's working. Maybe like a quick loading bar.,misconception-speed
+"Feedback is kind of the performance of the interface. It's important because if the response time is too high the user gets frustrated. For example, if a button takes 2 seconds to register a click.",misconception-speed
+"I think feedback is just the system's performance level. It's important so the design feels snappy and doesn't lag. For example, if a button responds instantly instead of having a delay.",misconception-speed
+"It's how the system communicates what's happening after you do something, like a loading spinner or a progress bar.",correct
+"I think it's when a design responds to a user's action to show its status. Like, if you press an elevator button and it lights up, that's feedback telling you it's registered.",correct
+It's the responsiveness of the system. It matters because you don't want laggy stuff. Like a computer that doesn't freeze.,misconception-speed
+"Feedback is just the system's response to a user interaction. It matters because it confirms the action was successful. For example, an elevator light turning on when you press the button.",correct
+"It's an immediate response from the device so the user isn't confused, like the clicking sound you hear when you press a button.",correct
+this lecture is way longer than my math class,none
+maybe i'll just sleep all weekend lol,none
+basically just collecting user comments and reviews. It helps you know if they like the design or not. Like when people leave a comment on a post.,misconception-user-reviews
+Maybe like when your phone vibrates when u get a text?,partial-example-only
+"Feedback is basically the system telling you that it received your input. It's super important so you don't keep clicking things thinking they didn't work, like when you get a vibration on your phone.",correct
+When a button lights up or something.,partial-example-only
+getting user comments or reviews about a product after they use it. It's important to know what they think.,misconception-user-reviews
+it's freezing in here,none
+Feedback is just gathering user opinions through things like reviews or comments. It matters because it tells you if people are happy with what you made. Like reading what people say on social media about a new shoe design.,misconception-user-reviews
+Like when the screen shakes if you enter a wrong password.,partial-example-only
+"It means getting feedback from customers via surveys to see if they'd use the product. This matters so you can fix issues. For example, seeing the comments section on a product launch.",misconception-user-reviews
+like when a button changes color when u click it,partial-example-only
+"It's basically getting reviews and comments from people who used the product to see if they liked it. It matters so you know what to improve for next time, like reading comments on a YouTube video about a design.",misconception-user-reviews
+Like when a button changes color after you click it.,partial-example-only
+Feedback is collecting surveys or opinions from people who used the product. It matters because it tells you if the design was successful or not. An example is reading customer reviews.,misconception-user-reviews
+"Feedback is the speed at which a system processes a user's input. It's crucial for a good UX because if the response time is high, users get frustrated. An example would be a fast CPU.",misconception-speed
+I'm so hungry i'm gonna go get tacos after this,none
+the little vibration you get on your phone when you're typing,partial-example-only
+a beep sound when you scan something at a grocery store,partial-example-only
+I think it's when you ask people for their thoughts through surveys to see if they're happy with a design. It matters so you can fix things. Like if people leave a bad review.,misconception-user-reviews
+"Feedback refers to the system's efficiency and how it handles tasks quickly. If it's slow, the design fails. Like when a smartphone takes a long time to open an app, that's bad feedback.",misconception-speed
+A progress bar filling up on a download.,partial-example-only
+Like when you hear a ding sound when a microwave finishes.,partial-example-only
+idk,none
+maybe like a loading spinner on a website,partial-example-only
+"It's when customers give you their opinion, like in a review or a survey. It matters so you can improve the product based on what they say. Maybe like checking ratings on Amazon.",misconception-user-reviews
+Feedback is basically how fast a system responds to what you do. It matters because if it's slow it's bad. Like a laggy website.,misconception-speed
+Asking people for their opinion through a survey. It's important to see if people actually like the product or not. An example is a customer survey.,misconception-user-reviews
+I think it is when you collect user opinions through surveys or stuff to see if the design works. It's important for knowing if you did a good job. An example is checking the ratings on Amazon.,misconception-user-reviews
+"Feedback is basically how fast the app reacts when u click something. It matters so users aren't waiting forever. Like, a website that loads super quick.",misconception-speed
+It tells the user what's going on so they dont keep clicking things. Like a loading icon.,correct
+Maybe feedback is just how quickly a design responds to what the person is doing? It matters so the user knows the system is working fast. Like when a game has high FPS.,misconception-speed
+Feedback is when the system lets you know it received an input. It's important so you aren't left wondering if something happened. Like when a phone vibrates after you touch the screen.,correct
+"Basically, it's the way a design communicates the result of a user's input. It's important for usability. Example: a success message after submitting a form.",correct
+"I think it's the system communicating the status of an action back to the user, maybe to prevent confusion. Like a progress bar when downloading a file.",correct
+It's the system telling the user that their action was registered. Like a clicking sound when you press a button on a website.,correct
+"Feedback is just how fast things happen in a system. It's important for efficiency. For example, a high-speed motor.",misconception-speed
+Just how quick things are. It's important so the user isn't waiting. Like when an app opens instantly.,misconception-speed
+"Letting the user know the action worked, like a beep when you swipe a card.",correct
+It's basically just getting reviews from users so you know if they like what you made. Like checking comments on an app store.,misconception-user-reviews

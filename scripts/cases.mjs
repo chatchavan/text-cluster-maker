@@ -3,6 +3,7 @@
 export const CASES = [
   {
     file: 'testdata/case1-affordance.csv',
+    topic: 'affordances',
     question: 'In your own words, what is an affordance? Give an example.',
     themes: [
       {
@@ -29,6 +30,7 @@ export const CASES = [
   },
   {
     file: 'testdata/case2-feedback.csv',
+    topic: 'feedback',
     question: 'What is feedback in design, and why does it matter? Give an example.',
     themes: [
       {
