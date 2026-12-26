@@ -100,3 +100,7 @@ modules run in the browser and in the Node scripts. Note for contributors: do
 not use LM Studio's `json_schema` structured output with reasoning models
 (e.g. gemma-4) — constrained generation stalls them; prompt for plain text and
 parse instead.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
